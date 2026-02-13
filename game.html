@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Valentine Heart Pop</title>
+    <style>
+        body {
+            margin: 0; padding: 0; overflow: hidden;
+            background-color: #ffccd5; touch-action: none;
+            font-family: sans-serif;
+        }
+        #game-container { position: relative; width: 100vw; height: 100vh; }
+        .stat { position: absolute; top: 20px; font-size: 1.2rem; color: #ff4d6d; font-weight: bold; z-index: 10; }
+        .heart { position: absolute; cursor: pointer; user-select: none; display: flex; align-items: center; }
+        .face-img { width: 55px; height: 55px; border-radius: 50%; border: 3px solid white; object-fit: cover; }
+        
+        #message {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: white; padding: 25px; border-radius: 20px; text-align: center;
+            display: none; z-index: 100; width: 80%; max-width: 300px;
+        }
+
+        /* Unified Button Style */
+        .game-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #ff4d6d;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: bold;
+            margin: 5px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .game-btn:hover {
+            transform: scale(1.05);
+            background: #e63958;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div class="stat" style="left: 20px;">Score: <span id="score">0</span></div>
+        <div class="stat" style="right: 20px;">Time: <span id="timer">30</span>s</div>
+        
+        <div id="message">
+            <h2>Game Over! ❤️</h2>
+            <p>Score: <span id="final-score">0</span></p>
+            
+            <button onclick="location.reload()" class="game-btn">Play Again</button>
+            <a href="display.html" class="game-btn">Back to Gallery</a>
+        </div>
+    </div>
+
+    <script>
+        let score = 0, timeLeft = 30, gameActive = true;
+        const faceImages = ['lalang3.jfif', 'lalang4.jfif', 'lalang6.jfif'];
+
+        function spawn() {
+            if (!gameActive) return;
+            const obj = document.createElement('div');
+            obj.className = 'heart';
+            if (Math.random() > 0.4) {
+                obj.innerHTML = '❤️'; obj.style.fontSize = '45px';
+            } else {
+                const img = document.createElement('img');
+                img.src = faceImages[Math.floor(Math.random()*3)];
+                img.className = 'face-img'; obj.appendChild(img);
+            }
+            obj.style.left = Math.random() * (window.innerWidth - 60) + 'px';
+            obj.style.top = '-80px';
+            
+            const handlePop = () => {
+                if(!gameActive) return;
+                score++; 
+                document.getElementById('score').innerText = score; 
+                obj.remove();
+            };
+
+            obj.onclick = handlePop;
+            obj.ontouchstart = (e) => { e.preventDefault(); handlePop(); };
+            
+            document.getElementById('game-container').appendChild(obj);
+
+            let top = -80;
+            const fall = setInterval(() => {
+                top += 4; obj.style.top = top + 'px';
+                if (top > window.innerHeight) { clearInterval(fall); obj.remove(); }
+                if (!gameActive) { clearInterval(fall); obj.remove(); }
+            }, 16);
+            setTimeout(spawn, 700);
+        }
+
+        const timer = setInterval(() => {
+            timeLeft--; document.getElementById('timer').innerText = timeLeft;
+            if (timeLeft <= 0) {
+                gameActive = false; clearInterval(timer);
+                document.getElementById('message').style.display = 'block';
+                document.getElementById('final-score').innerText = score;
+            }
+        }, 1000);
+
+        spawn();
+    </script>
+
+    <audio id="globalMusic" loop>
+        <source src="Perfect.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        window.onload = function() {
+            const audio = document.getElementById('globalMusic');
+            const isMusicPlaying = localStorage.getItem('musicPlaying');
+            const savedTime = localStorage.getItem('musicTimestamp');
+
+            if (isMusicPlaying === 'true') {
+                if (savedTime) {
+                    audio.currentTime = parseFloat(savedTime) + 0.15;
+                }
+                audio.volume = 0;
+                audio.play().then(() => {
+                    let vol = 0;
+                    const fadeIn = setInterval(() => {
+                        if (vol < 1) {
+                            vol += 0.1;
+                            audio.volume = Math.min(vol, 1);
+                        } else {
+                            clearInterval(fadeIn);
+                        }
+                    }, 50); 
+                }).catch(err => console.log("Interaction required"));
+            }
+
+            setInterval(() => {
+                if (!audio.paused) {
+                    localStorage.setItem('musicTimestamp', audio.currentTime);
+                }
+            }, 100);
+        };
+
+        window.onbeforeunload = function() {
+            const audio = document.getElementById('globalMusic');
+            if (audio) {
+                localStorage.setItem('musicTimestamp', audio.currentTime);
+            }
+        };
+    </script>
+</body>
+</html>

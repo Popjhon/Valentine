@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Valentine's Day Countdown</title>
+    <style>
+        body {
+            background-color: #fff0f3;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            color: #ff4d6d;
+            overflow: hidden;
+        }
+        .container { text-align: center; width: 100%; padding: 10px; }
+        h1 { font-size: clamp(1.5rem, 5vw, 2.5rem); margin-bottom: 20px; }
+        #timer {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+        .time-box {
+            background: #ffb3c1;
+            color: white;
+            padding: 12px 5px;
+            border-radius: 12px;
+            flex: 1;
+            max-width: 75px;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.2);
+        }
+        .time-box span { display: block; font-size: 1.2rem; font-weight: bold; }
+        .label { font-size: 0.6rem; text-transform: uppercase; }
+        #proceedBtn {
+            padding: 15px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 30px;
+            background-color: #ff4d6d;
+            color: white;
+            font-weight: bold;
+            transition: 0.3s;
+            width: 85%;
+            max-width: 300px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Valentine's Day Countdown</h1>
+        <div id="timer">
+            <div class="time-box"><span id="days">00</span><span class="label">Days</span></div>
+            <div class="time-box"><span id="hours">00</span><span class="label">Hours</span></div>
+            <div class="time-box"><span id="minutes">00</span><span class="label">Mins</span></div>
+            <div class="time-box"><span id="seconds">00</span><span class="label">Secs</span></div>
+        </div>
+        <button id="proceedBtn" onclick="location.href='musicbox.html'">Proceed</button>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

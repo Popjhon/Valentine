@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Our Gallery</title>
+    <style>
+        :root { --rose-pink: #ff4d6d; --soft-pink: #fff0f3; }
+        body {
+            background-color: var(--soft-pink);
+            font-family: 'Segoe UI', cursive, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        .gallery-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            width: 100%;
+            max-width: 1000px;
+        }
+        .photo-container {
+            background: white;
+            padding: 8px 8px 35px 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transform: rotate(var(--r));
+        }
+        .photo-container img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+        
+        /* Lightbox Responsive */
+        .lightbox {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); z-index: 1000; align-items: center; justify-content: center;
+        }
+        .lightbox-content { max-width: 90%; max-height: 70%; border: 4px solid white; }
+
+        .btn-back {
+            margin: 20px 0; padding: 12px 25px; background: var(--rose-pink);
+            color: white; text-decoration: none; border-radius: 25px; font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1 style="color: var(--rose-pink); font-family: 'Brush Script MT', cursive;">My Langga ❤️</h1>
+    <div class="gallery-container">
+        <div class="photo-container" style="--r: -2deg"><img src="lalang.jfif"></div>
+        <div class="photo-container" style="--r: 3deg"><img src="lalang2.jfif"></div>
+        <div class="photo-container" style="--r: -1deg"><img src="lalang5.jfif"></div>
+        <div class="photo-container" style="--r: 2deg"><img src="lalang7.jfif"></div>
+    </div>
+
+    <div id="lightbox" class="lightbox" onclick="this.style.display='none'">
+        <img class="lightbox-content" id="lightbox-img">
+    </div>
+
+    <a href="game.html" class="btn-back">Proceed to Game</a>
+    <a href="rose.html" class="btn-back">Back to Rose</a>
+
+    <audio id="globalMusic" loop>
+    <source src="Perfect.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+    window.onload = function() {
+        const audio = document.getElementById('globalMusic');
+        const isMusicPlaying = localStorage.getItem('musicPlaying');
+        const savedTime = localStorage.getItem('musicTimestamp');
+
+        if (isMusicPlaying === 'true') {
+            // Set the time immediately with a tiny offset to compensate for load lag
+            if (savedTime) {
+                audio.currentTime = parseFloat(savedTime) + 0.15;
+            }
+
+            // Start at volume 0 for the transition
+            audio.volume = 0;
+            
+            audio.play().then(() => {
+                // Smooth Fade-In effect over 500ms
+                let vol = 0;
+                const fadeIn = setInterval(() => {
+                    if (vol < 1) {
+                        vol += 0.1;
+                        audio.volume = Math.min(vol, 1);
+                    } else {
+                        clearInterval(fadeIn);
+                    }
+                }, 50); 
+            }).catch(err => console.log("Click screen to resume music"));
+        }
+
+        // High-frequency sync to keep the timestamp exact
+        setInterval(() => {
+            if (!audio.paused) {
+                localStorage.setItem('musicTimestamp', audio.currentTime);
+            }
+        }, 100);
+    };
+
+    // Save exact time when the user leaves the game page
+    window.onbeforeunload = function() {
+        const audio = document.getElementById('globalMusic');
+        if (audio) {
+            localStorage.setItem('musicTimestamp', audio.currentTime);
+        }
+    };
+</script>
+</body>
+</html>
